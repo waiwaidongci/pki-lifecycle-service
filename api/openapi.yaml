@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: PKI Lifecycle Service API
+  version: 1.0.0
+paths:
+  /healthz:
+    get: {responses: {'200': {description: OK}}}
+  /readyz:
+    get: {responses: {'200': {description: Ready}, '503': {description: Not ready}}}
+  /metrics:
+    get: {responses: {'200': {description: Prometheus metrics}}}
+  /api/v1/cas:
+    get: {summary: List certificate authorities, responses: {'200': {description: CA list}}}
+    post: {summary: Create certificate authority, responses: {'201': {description: Created}, '422': {description: Validation error}}}
+  /api/v1/templates:
+    get: {summary: List templates, responses: {'200': {description: Template list}}}
+    post: {summary: Create template, responses: {'201': {description: Created}, '422': {description: Validation error}}}
+  /api/v1/requests:
+    get: {summary: List requests, responses: {'200': {description: Request list}}}
+    post: {summary: Submit request, responses: {'202': {description: Accepted}, '422': {description: Validation error}}}
+  /api/v1/requests/{id}/approve:
+    post: {summary: Approve request, responses: {'200': {description: Approved}, '409': {description: Invalid state}}}
+  /api/v1/requests/{id}/reject:
+    post: {summary: Reject request, responses: {'200': {description: Rejected}, '409': {description: Invalid state}}}
+  /api/v1/requests/{id}/issue:
+    post: {summary: Issue certificate, responses: {'201': {description: Issued}, '409': {description: Invalid state}}}
+  /api/v1/certificates:
+    get: {summary: List certificates, responses: {'200': {description: Certificate list}}}
+  /api/v1/certificates/{id}/revoke:
+    post: {summary: Revoke certificate, responses: {'200': {description: Revoked}, '409': {description: Invalid state}}}
+  /api/v1/ocsp/{serial}:
+    get: {summary: Query OCSP status, responses: {'200': {description: Status}, '404': {description: Not found}}}
