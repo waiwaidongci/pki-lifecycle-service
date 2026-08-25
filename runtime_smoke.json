@@ -1,0 +1,8 @@
+{
+  "mode": "service",
+  "project_intro": "基于 Go 实现的 PKI 生命周期 Web 项目，一款后端服务，完成证书申请审批、签发吊销与信任策略查询。",
+  "start": "go run ./cmd/pkid",
+  "ready_url": "http://127.0.0.1:8091/readyz",
+  "health_url": "http://127.0.0.1:8091/healthz",
+  "startup_timeout_seconds": 20
+}
