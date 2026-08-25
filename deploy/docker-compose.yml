@@ -1,0 +1,15 @@
+services:
+  pkid:
+    build: ..
+    ports: ["8091:8091"]
+    environment:
+      PKI_PORT: "8091"
+      PKI_ENV: "docker"
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pki
+      POSTGRES_USER: pki
+      POSTGRES_PASSWORD: pki
+    ports: ["5432:5432"]
