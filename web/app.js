@@ -1,0 +1,1 @@
+async function load(){try{const health=await fetch('/healthz').then(r=>r.json());document.querySelector('#health').textContent=health.status;const certs=await fetch('/api/v1/certificates').then(r=>r.json());document.querySelector('#count').textContent=certs.count??0}catch(e){document.querySelector('#health').textContent='Unavailable'}}load();
