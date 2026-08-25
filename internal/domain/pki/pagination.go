@@ -15,7 +15,7 @@ type CertificateFilter struct {
 }
 
 func FilterCertificates(items []Certificate, filter CertificateFilter) []Certificate {
-	var out []Certificate
+	out := make([]Certificate, 0, len(items))
 	for _, c := range items {
 		if filter.CAID != "" && c.CAID != filter.CAID {
 			continue
@@ -46,13 +46,13 @@ func PageCertificates(items []Certificate, offset, limit int) ([]Certificate, in
 		limit = 200
 	}
 	if offset >= total {
-		return nil, total
+		return []Certificate{}, total
 	}
 	end := offset + limit
 	if end > total {
 		end = total
 	}
-	return append([]Certificate(nil), items[offset:end]...), total
+	return append([]Certificate{}, items[offset:end]...), total
 }
 func CertificateBySerial(items []Certificate, serial string) (Certificate, bool) {
 	for _, c := range items {

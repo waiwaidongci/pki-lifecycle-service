@@ -33,7 +33,7 @@ func (h *Handler) Routes() http.Handler {
 	m.HandleFunc("GET /api/v1/certificates", h.certs)
 	m.HandleFunc("POST /api/v1/certificates/{id}/revoke", h.revoke)
 	m.HandleFunc("GET /api/v1/ocsp/{serial}", h.ocsp)
-	return requestID(m)
+	return recoverer(requestID(m))
 }
 func (h *Handler) health(w http.ResponseWriter, _ *http.Request) {
 	json.NewEncoder(w).Encode(map[string]any{"status": "ok", "uptime": time.Since(h.started).String()})

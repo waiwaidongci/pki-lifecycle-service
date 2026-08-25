@@ -17,7 +17,7 @@ type CertificateStatistics struct {
 }
 
 func CalculateCertificateStatistics(certs []Certificate, now time.Time, warningWindow time.Duration) CertificateStatistics {
-	stats := CertificateStatistics{Total: len(certs)}
+	stats := CertificateStatistics{Total: len(certs), ByCA: map[string]int{}, ByAlgorithm: map[string]int{}}
 	var lifetime time.Duration
 	for _, cert := range certs {
 		stats.ByCA[cert.CAID]++
@@ -88,7 +88,7 @@ type ComplianceFinding struct {
 }
 
 func CheckCompliance(cert Certificate, policy TrustPolicy, now time.Time) []ComplianceFinding {
-	var out []ComplianceFinding
+	out := make([]ComplianceFinding, 0)
 	decision := EvaluateTrust(policy, cert, now)
 	for _, reason := range decision.Reasons {
 		out = append(out, ComplianceFinding{Code: "trust_policy", CertificateID: cert.ID, Severity: "error", Detail: reason})
@@ -103,7 +103,7 @@ func CheckCompliance(cert Certificate, policy TrustPolicy, now time.Time) []Comp
 }
 
 func ComplianceReport(certs []Certificate, policy TrustPolicy, now time.Time) []ComplianceFinding {
-	var out []ComplianceFinding
+	out := make([]ComplianceFinding, 0)
 	for _, cert := range certs {
 		out = append(out, CheckCompliance(cert, policy, now)...)
 	}

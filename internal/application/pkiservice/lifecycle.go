@@ -24,7 +24,7 @@ func (s *Service) InspectLifecycle(ctx context.Context, within, renewBefore time
 		return LifecycleReport{}, fmt.Errorf("list certificates: %w", err)
 	}
 	now := s.now()
-	report := LifecycleReport{Checked: len(certs), GeneratedAt: now}
+	report := LifecycleReport{Checked: len(certs), GeneratedAt: now, Expiring: []string{}, Expired: []string{}, Renewable: []string{}}
 	for _, cert := range certs {
 		if !cert.NotAfter.After(now) {
 			report.Expired = append(report.Expired, cert.ID)
@@ -84,7 +84,7 @@ func (s *Service) IssueApproved(ctx context.Context, requestIDs []string, concur
 		}
 	}()
 	go func() { wg.Wait(); close(results) }()
-	out := BatchIssueResult{Failed: map[string]string{}}
+	out := BatchIssueResult{Issued: []pki.Certificate{}, Failed: map[string]string{}}
 	for item := range results {
 		if item.err != nil {
 			out.Failed[item.id] = item.err.Error()
