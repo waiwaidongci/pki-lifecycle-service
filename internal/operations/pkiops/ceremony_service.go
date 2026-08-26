@@ -24,6 +24,9 @@ func NewCeremonyService(store CeremonyStore, policy CeremonyPolicy, executor Cer
 }
 
 func (s *CeremonyService) Schedule(ctx context.Context, ceremony KeyCeremony) (KeyCeremony, error) {
+	if s == nil || s.store == nil {
+		return KeyCeremony{}, fmt.Errorf("ceremony store is required")
+	}
 	now := s.clock.Now()
 	ceremony.ID = strings.TrimSpace(ceremony.ID)
 	ceremony.State = CeremonyCollecting
@@ -62,6 +65,9 @@ func (s *CeremonyService) CheckIn(ctx context.Context, id, custodianID, token st
 	if err != nil {
 		return KeyCeremony{}, denied("check in custodian", id, err.Error())
 	}
+	if ceremony.Presence == nil {
+		ceremony.Presence = map[string]CustodianPresence{}
+	}
 	if _, exists := ceremony.Presence[presence.CustodianID]; exists {
 		return KeyCeremony{}, conflict("check in custodian", id, "custodian already present")
 	}
@@ -87,6 +93,9 @@ func (s *CeremonyService) Execute(ctx context.Context, id, actor string) (KeyCer
 	}
 	if ceremony.State != CeremonyReady {
 		return KeyCeremony{}, wrapOperation("execute ceremony", id, ErrInvalidTransition)
+	}
+	if s.executor == nil {
+		return KeyCeremony{}, wrapOperation("execute ceremony", id, fmt.Errorf("ceremony executor is not configured"))
 	}
 	version := ceremony.Version
 	ceremony.State = CeremonyExecuting

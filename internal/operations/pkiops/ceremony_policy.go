@@ -36,6 +36,9 @@ func (p CeremonyPolicy) Authenticate(custodianID, token string) (CustodianPresen
 	if custodianID == "" || token == "" {
 		return CustodianPresence{}, fmt.Errorf("custodian and token are required")
 	}
+	if p.Registry == nil {
+		return CustodianPresence{}, fmt.Errorf("custodian registry is not configured")
+	}
 	role, ok := p.Registry.RoleFor(custodianID)
 	if !ok {
 		return CustodianPresence{}, fmt.Errorf("custodian is not registered")
