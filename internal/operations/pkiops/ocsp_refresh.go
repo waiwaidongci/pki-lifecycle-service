@@ -39,6 +39,15 @@ func (r *OCSPRefresher) Lookup(ctx context.Context, authorityID, serial string, 
 func (r *OCSPRefresher) refresh(ctx context.Context, authorityID, serial string) (OCSPRecord, error) {
 	key := ocspKey(authorityID, serial)
 	r.mu.Lock()
+	if existing, ok := r.refreshing[key]; ok {
+		r.mu.Unlock()
+		select {
+		case <-existing.done:
+			return existing.record, existing.err
+		case <-ctx.Done():
+			return OCSPRecord{}, ctx.Err()
+		}
+	}
 	call := &refreshCall{done: make(chan struct{})}
 	r.refreshing[key] = call
 	r.mu.Unlock()
@@ -52,8 +61,8 @@ func (r *OCSPRefresher) refresh(ctx context.Context, authorityID, serial string)
 	}
 	r.mu.Lock()
 	delete(r.refreshing, key)
-	close(call.done)
 	r.mu.Unlock()
+	close(call.done)
 	return call.record, call.err
 }
 
@@ -87,6 +96,7 @@ func (r *OCSPRefresher) Warm(ctx context.Context, queries []OCSPQuery, workers i
 			return ctx.Err()
 		}
 	}
+	close(jobs)
 	wg.Wait()
 	close(errs)
 	for err := range errs {

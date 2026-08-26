@@ -57,10 +57,14 @@ func (r *OCSPResponder) Respond(ctx context.Context, authorityID, serial string)
 		return SignedOCSPResponse{}, wrapOperation("sign OCSP response", serial, err)
 	}
 	key := ocspKey(authorityID, serial)
+	r.mu.Lock()
 	r.served[key]++
+	r.mu.Unlock()
 	return SignedOCSPResponse{Record: record, Payload: append([]byte(nil), payload...), Signature: signature, ExpiresAt: record.NextUpdate}, nil
 }
 
 func (r *OCSPResponder) Served(authorityID, serial string) uint64 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return r.served[ocspKey(authorityID, serial)]
 }

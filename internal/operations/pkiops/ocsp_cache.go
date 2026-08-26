@@ -27,6 +27,8 @@ func (c *OCSPCache) Put(record OCSPRecord) error {
 	if err := record.Validate(); err != nil {
 		return err
 	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	key := ocspKey(record.AuthorityID, record.SerialNumber)
 	if current, exists := c.records[key]; exists && current.Revision > record.Revision {
 		return conflict("cache OCSP", key, fmt.Sprintf("incoming revision %d is older than %d", record.Revision, current.Revision))
@@ -39,6 +41,8 @@ func (c *OCSPCache) Put(record OCSPRecord) error {
 }
 
 func (c *OCSPCache) Get(authorityID, serial string) (OCSPRecord, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	record, ok := c.records[ocspKey(authorityID, serial)]
 	return record, ok
 }
